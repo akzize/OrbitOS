@@ -9,9 +9,12 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-mono:
+        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+        monospace;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -59,85 +62,355 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-status-backlog: var(--status-backlog);
+    --color-status-todo: var(--status-todo);
+    --color-status-progress: var(--status-progress);
+    --color-status-waiting: var(--status-waiting);
+    --color-status-review: var(--status-review);
+    --color-status-done: var(--status-done);
+    --color-status-cancelled: var(--status-cancelled);
+
+    --color-due-late: var(--due-late);
+    --color-due-today: var(--due-today);
+    --color-due-soon: var(--due-soon);
+    --color-due-later: var(--due-later);
+
+    --shadow-float: var(--shadow-float-value);
+
+    --ease-notion: cubic-bezier(0.2, 0, 0, 1);
+
+    --animate-pop-in: pop-in 140ms var(--ease-notion);
+    --animate-peek-in: peek-in 200ms var(--ease-notion);
+    --animate-page-in: page-in 160ms var(--ease-notion);
+
+    @keyframes pop-in {
+        from {
+            opacity: 0;
+            transform: scale(0.97);
+        }
+    }
+
+    @keyframes peek-in {
+        from {
+            opacity: 0;
+            transform: translateX(24px);
+        }
+    }
+
+    @keyframes page-in {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+    }
 }
 
+/*
+ * Palettes. Each one defines the same variables for light and dark.
+ * Paper is the default (:root / .dark); the others hang off data-palette.
+ * See DESIGN.md §2.
+ */
+
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --radius: 0.5rem;
+
+    --destructive: #e03e3e;
+    --destructive-foreground: #e03e3e;
+
+    --chart-2: #0f7b6c;
+    --chart-3: #d9730d;
+    --chart-4: #6940a5;
+    --chart-5: #ad1a72;
+
+    --status-backlog: #787774;
+    --status-todo: #5a6b7d;
+    --status-progress: #0b6e99;
+    --status-waiting: #b8730a;
+    --status-review: #6940a5;
+    --status-done: #0f7b6c;
+    --status-cancelled: #b25a55;
+
+    --due-late: #e03e3e;
+    --due-today: #d9730d;
+    --due-soon: #b8930a;
+    --due-later: #0f7b6c;
+
+    --shadow-float-value:
+        0 0 0 1px rgb(15 15 15 / 0.05), 0 3px 6px rgb(15 15 15 / 0.1),
+        0 9px 24px rgb(15 15 15 / 0.2);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --destructive: #c4443f;
+    --destructive-foreground: #ff7369;
+
+    --chart-2: #4dab9a;
+    --chart-3: #ffa344;
+    --chart-4: #9a6dd7;
+    --chart-5: #e255a1;
+
+    --status-backlog: #9b9b9b;
+    --status-todo: #8fa3b8;
+    --status-progress: #529cca;
+    --status-waiting: #ffa344;
+    --status-review: #9a6dd7;
+    --status-done: #4dab9a;
+    --status-cancelled: #c98a85;
+
+    --due-late: #ff7369;
+    --due-today: #ffa344;
+    --due-soon: #ffdc49;
+    --due-later: #4dab9a;
+
+    --shadow-float-value:
+        0 0 0 1px rgb(255 255 255 / 0.07), 0 3px 6px rgb(0 0 0 / 0.3),
+        0 9px 24px rgb(0 0 0 / 0.5);
+}
+
+:root,
+[data-palette='paper'] {
+    --background: #ffffff;
+    --foreground: #37352f;
+    --card: #ffffff;
+    --card-foreground: #37352f;
+    --popover: #ffffff;
+    --popover-foreground: #37352f;
+    --primary: #2383e2;
+    --primary-foreground: #ffffff;
+    --secondary: #f1f1ef;
+    --secondary-foreground: #37352f;
+    --muted: #f1f1ef;
+    --muted-foreground: #787774;
+    --accent: #efefed;
+    --accent-foreground: #37352f;
+    --border: #e9e9e7;
+    --input: #e9e9e7;
+    --ring: #2383e2;
+    --sidebar: #f7f7f5;
+    --sidebar-foreground: #5f5e5b;
+    --sidebar-primary: #2383e2;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #efefed;
+    --sidebar-accent-foreground: #37352f;
+    --sidebar-border: #e9e9e7;
+    --sidebar-ring: #2383e2;
+    --chart-1: #2383e2;
+}
+
+.dark,
+.dark [data-palette='paper'] {
+    --background: #191919;
+    --foreground: #d4d4d4;
+    --card: #202020;
+    --card-foreground: #d4d4d4;
+    --popover: #252525;
+    --popover-foreground: #d4d4d4;
+    --primary: #2383e2;
+    --primary-foreground: #ffffff;
+    --secondary: #2c2c2c;
+    --secondary-foreground: #d4d4d4;
+    --muted: #2c2c2c;
+    --muted-foreground: #9b9b9b;
+    --accent: #2c2c2c;
+    --accent-foreground: #e6e6e6;
+    --border: #2f2f2f;
+    --input: #373737;
+    --ring: #2383e2;
+    --sidebar: #202020;
+    --sidebar-foreground: #9b9b9b;
+    --sidebar-primary: #2383e2;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #2c2c2c;
+    --sidebar-accent-foreground: #e6e6e6;
+    --sidebar-border: #2f2f2f;
+    --sidebar-ring: #2383e2;
+    --chart-1: #529cca;
+}
+
+[data-palette='sand'] {
+    --background: #fbf8f1;
+    --foreground: #433a2e;
+    --card: #fbf8f1;
+    --card-foreground: #433a2e;
+    --popover: #fffdf8;
+    --popover-foreground: #433a2e;
+    --primary: #a9552f;
+    --primary-foreground: #ffffff;
+    --secondary: #ede7d9;
+    --secondary-foreground: #433a2e;
+    --muted: #ede7d9;
+    --muted-foreground: #857a68;
+    --accent: #ede7d9;
+    --accent-foreground: #433a2e;
+    --border: #e4dccb;
+    --input: #e4dccb;
+    --ring: #a9552f;
+    --sidebar: #f3eee2;
+    --sidebar-foreground: #6b6052;
+    --sidebar-primary: #a9552f;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e8e1d1;
+    --sidebar-accent-foreground: #433a2e;
+    --sidebar-border: #e4dccb;
+    --sidebar-ring: #a9552f;
+    --chart-1: #a9552f;
+}
+
+[data-palette='sand'].dark,
+.dark [data-palette='sand'] {
+    --background: #1f1b17;
+    --foreground: #e0d7c8;
+    --card: #26211c;
+    --card-foreground: #e0d7c8;
+    --popover: #2b2520;
+    --popover-foreground: #e0d7c8;
+    --primary: #d98a5f;
+    --primary-foreground: #1f1b17;
+    --secondary: #322b24;
+    --secondary-foreground: #e0d7c8;
+    --muted: #322b24;
+    --muted-foreground: #a3978a;
+    --accent: #322b24;
+    --accent-foreground: #f0e8da;
+    --border: #383028;
+    --input: #40372e;
+    --ring: #d98a5f;
+    --sidebar: #26211c;
+    --sidebar-foreground: #a3978a;
+    --sidebar-primary: #d98a5f;
+    --sidebar-primary-foreground: #1f1b17;
+    --sidebar-accent: #322b24;
+    --sidebar-accent-foreground: #f0e8da;
+    --sidebar-border: #383028;
+    --sidebar-ring: #d98a5f;
+    --chart-1: #d98a5f;
+}
+
+[data-palette='ink'] {
+    --background: #fbfcfe;
+    --foreground: #1f2433;
+    --card: #fbfcfe;
+    --card-foreground: #1f2433;
+    --popover: #ffffff;
+    --popover-foreground: #1f2433;
+    --primary: #5b5bd6;
+    --primary-foreground: #ffffff;
+    --secondary: #e9ecf4;
+    --secondary-foreground: #1f2433;
+    --muted: #e9ecf4;
+    --muted-foreground: #68708a;
+    --accent: #e9ecf4;
+    --accent-foreground: #1f2433;
+    --border: #dfe3ee;
+    --input: #dfe3ee;
+    --ring: #5b5bd6;
+    --sidebar: #f2f4f9;
+    --sidebar-foreground: #545b73;
+    --sidebar-primary: #5b5bd6;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e4e8f2;
+    --sidebar-accent-foreground: #1f2433;
+    --sidebar-border: #dfe3ee;
+    --sidebar-ring: #5b5bd6;
+    --chart-1: #5b5bd6;
+}
+
+[data-palette='ink'].dark,
+.dark [data-palette='ink'] {
+    --background: #14161c;
+    --foreground: #d5d9e6;
+    --card: #1a1d25;
+    --card-foreground: #d5d9e6;
+    --popover: #1f222c;
+    --popover-foreground: #d5d9e6;
+    --primary: #8b8bf0;
+    --primary-foreground: #14161c;
+    --secondary: #262a36;
+    --secondary-foreground: #d5d9e6;
+    --muted: #262a36;
+    --muted-foreground: #8f96ad;
+    --accent: #262a36;
+    --accent-foreground: #e8ebf5;
+    --border: #2a2e3b;
+    --input: #323747;
+    --ring: #8b8bf0;
+    --sidebar: #1a1d25;
+    --sidebar-foreground: #8f96ad;
+    --sidebar-primary: #8b8bf0;
+    --sidebar-primary-foreground: #14161c;
+    --sidebar-accent: #262a36;
+    --sidebar-accent-foreground: #e8ebf5;
+    --sidebar-border: #2a2e3b;
+    --sidebar-ring: #8b8bf0;
+    --chart-1: #8b8bf0;
 }
 
 @layer base {
     * {
         @apply border-border outline-ring/50;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background text-sm text-foreground;
+        font-feature-settings: 'cv11', 'ss01';
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background-color: color-mix(in oklab, var(--primary) 28%, transparent);
+    }
+
+    /* Cursors — DESIGN.md §6 */
+    button:not(:disabled),
+    summary,
+    label[for],
+    [role='button']:not([aria-disabled='true']),
+    [role='tab'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='checkbox'],
+    [role='switch'] {
+        cursor: pointer;
+    }
+
+    :disabled,
+    [aria-disabled='true'] {
+        cursor: default;
+    }
+
+    [contenteditable='true'] {
+        cursor: text;
+    }
+
+    [data-drag-handle] {
+        cursor: grab;
+    }
+
+    [data-drag-handle]:active {
+        cursor: grabbing;
+    }
+
+    [data-resize-handle] {
+        cursor: col-resize;
+    }
+
+    kbd {
+        @apply rounded-sm border bg-muted px-1 font-mono text-[0.8em] text-muted-foreground;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 }

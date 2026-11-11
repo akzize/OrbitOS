@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import AppearanceTabs from '@/components/appearance-tabs';
 import Heading from '@/components/heading';
+import PalettePicker from '@/components/palette-picker';
 import { edit as editAppearance } from '@/routes/appearance';
 
 export default function Appearance() {
@@ -17,6 +18,13 @@ export default function Appearance() {
                     description="Update the appearance settings for your account"
                 />
                 <AppearanceTabs />
+
+                <Heading
+                    variant="small"
+                    title="Color palette"
+                    description="Each palette has a light and a dark version"
+                />
+                <PalettePicker />
             </div>
         </>
     );
