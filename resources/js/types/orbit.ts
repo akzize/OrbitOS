@@ -38,6 +38,7 @@ export type SpaceSummary = {
 
 export type Status = {
     id: number;
+    space_id: number;
     name: string;
     category: StatusCategory;
 };
@@ -52,6 +53,8 @@ export type Task = {
     status_id: number | null;
     space_id: number | null;
     project_id: number | null;
+    /** Whether the task is one of today's focus tasks. */
+    is_focus: boolean;
 };
 
 export type TaskScope = {

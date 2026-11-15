@@ -1,12 +1,12 @@
 import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { toast } from 'sonner';
 import TaskController from '@/actions/App/Http/Controllers/TaskController';
-import type { TaskChanges } from '@/components/tasks/task-peek';
 import TaskPeek from '@/components/tasks/task-peek';
 import TaskRow from '@/components/tasks/task-row';
 import { useHotkeys } from '@/hooks/use-hotkeys';
+import { useTaskList } from '@/hooks/use-task-list';
 import type { Status, Task, TaskScope } from '@/types';
 
 type Props = {
@@ -18,13 +18,14 @@ type Props = {
 export default function TasksIndex({ scope, statuses, tasks }: Props) {
     const { url } = usePage();
     const titleInput = useRef<HTMLInputElement>(null);
-    const [selectedId, setSelectedId] = useState<number | null>(null);
-    const [peekId, setPeekId] = useState<number | null>(null);
-    const [statusMenuId, setStatusMenuId] = useState<number | null>(null);
+    const list = useTaskList<Props>({
+        tasks,
+        statuses,
+        mapTasks: (props, change) => ({ tasks: props.tasks.map(change) }),
+    });
 
     setLayoutProps({ breadcrumbs: [{ title: scope.title, href: url }] });
 
-    const selected = tasks.find(({ id }) => id === selectedId) ?? null;
     const openCount = tasks.filter(({ done_at }) => done_at === null).length;
 
     const createTask = (event: FormEvent<HTMLFormElement>): void => {
@@ -53,75 +54,7 @@ export default function TasksIndex({ scope, statuses, tasks }: Props) {
         );
     };
 
-    const updateTask = (task: Task, changes: TaskChanges): void => {
-        const status = statuses.find(({ id }) => id === changes.status_id);
-
-        // A move renumbers the task on the server, so only the other changes are shown early.
-        const visit =
-            changes.project_id === undefined
-                ? router.optimistic<Props>((props) => ({
-                      tasks: props.tasks.map((current) =>
-                          current.id === task.id
-                              ? {
-                                    ...current,
-                                    ...changes,
-                                    done_at: !status
-                                        ? current.done_at
-                                        : status.category === 'done'
-                                          ? (current.done_at ??
-                                            new Date().toISOString())
-                                          : null,
-                                }
-                              : current,
-                      ),
-                  }))
-                : router;
-
-        visit.patch(TaskController.update.url(task.id), changes, {
-            preserveScroll: true,
-            preserveState: true,
-            onError: () => toast.error('The change could not be saved.'),
-        });
-    };
-
-    const moveSelection = (step: 1 | -1): void => {
-        if (tasks.length === 0) {
-            return;
-        }
-
-        const index = tasks.findIndex(({ id }) => id === selectedId);
-        const next =
-            index === -1
-                ? step === 1
-                    ? 0
-                    : tasks.length - 1
-                : Math.min(Math.max(index + step, 0), tasks.length - 1);
-
-        setSelectedId(tasks[next].id);
-    };
-
-    const completeSelected = (): void => {
-        const done = statuses.find(({ category }) => category === 'done');
-
-        if (selected && done && selected.status_id !== null) {
-            updateTask(selected, { status_id: done.id });
-        }
-    };
-
-    useHotkeys({
-        j: () => moveSelection(1),
-        arrowdown: () => moveSelection(1),
-        k: () => moveSelection(-1),
-        arrowup: () => moveSelection(-1),
-        c: () => titleInput.current?.focus(),
-        space: () => selected && setPeekId(selected.id),
-        enter: () => selected && setPeekId(selected.id),
-        s: () =>
-            selected &&
-            selected.status_id !== null &&
-            setStatusMenuId(selected.id),
-        'ctrl+enter': completeSelected,
-    });
+    useHotkeys({ c: () => titleInput.current?.focus() });
 
     return (
         <>
@@ -166,21 +99,7 @@ export default function TasksIndex({ scope, statuses, tasks }: Props) {
                 ) : (
                     <ul className="flex flex-col">
                         {tasks.map((task) => (
-                            <TaskRow
-                                key={task.id}
-                                task={task}
-                                statuses={statuses}
-                                isSelected={task.id === selectedId}
-                                isStatusMenuOpen={task.id === statusMenuId}
-                                onStatusMenuOpenChange={(open) =>
-                                    setStatusMenuId(open ? task.id : null)
-                                }
-                                onSelect={() => setSelectedId(task.id)}
-                                onOpen={() => setPeekId(task.id)}
-                                onStatusChange={(status) =>
-                                    updateTask(task, { status_id: status.id })
-                                }
-                            />
+                            <TaskRow key={task.id} {...list.rowProps(task)} />
                         ))}
                     </ul>
                 )}
@@ -195,17 +114,12 @@ export default function TasksIndex({ scope, statuses, tasks }: Props) {
                                 <kbd>Enter</kbd> done
                             </>
                         )}{' '}
-                        · <kbd>C</kbd> new task
+                        · <kbd>F</kbd> focus today · <kbd>C</kbd> new task
                     </p>
                 )}
             </div>
 
-            <TaskPeek
-                task={tasks.find(({ id }) => id === peekId) ?? null}
-                statuses={statuses}
-                onClose={() => setPeekId(null)}
-                onChange={updateTask}
-            />
+            <TaskPeek {...list.peekProps} />
         </>
     );
 }

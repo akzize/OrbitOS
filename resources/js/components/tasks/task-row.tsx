@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, Star } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import {
     DropdownMenu,
@@ -19,6 +19,7 @@ type Props = {
     onSelect: () => void;
     onOpen: () => void;
     onStatusChange: (status: Status) => void;
+    onFocusToggle: () => void;
 };
 
 export default function TaskRow({
@@ -30,6 +31,7 @@ export default function TaskRow({
     onSelect,
     onOpen,
     onStatusChange,
+    onFocusToggle,
 }: Props) {
     const row = useRef<HTMLLIElement>(null);
     const status = statuses.find(({ id }) => id === task.status_id);
@@ -131,6 +133,30 @@ export default function TaskRow({
                     {due.text}
                 </span>
             )}
+
+            <button
+                type="button"
+                aria-pressed={task.is_focus}
+                aria-label={
+                    task.is_focus
+                        ? "Remove from today's focus"
+                        : 'Focus on this today'
+                }
+                onClick={(event) => {
+                    event.stopPropagation();
+                    onFocusToggle();
+                }}
+                className={cn(
+                    'flex size-6 shrink-0 items-center justify-center rounded-sm transition-colors duration-75 hover:text-foreground focus-visible:opacity-100',
+                    task.is_focus ? 'text-primary' : 'text-muted-foreground',
+                    !task.is_focus && !isSelected && 'opacity-0',
+                )}
+            >
+                <Star
+                    className={cn('size-4', task.is_focus && 'fill-current')}
+                    strokeWidth={1.75}
+                />
+            </button>
         </li>
     );
 }
