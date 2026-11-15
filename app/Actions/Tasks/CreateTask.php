@@ -18,7 +18,7 @@ class CreateTask
      * project's sequence. With only a space, it has no number. With neither, it lands in
      * the Inbox without a status.
      *
-     * @param  array{title: string, priority?: string|null, start_date?: string|null, due_date?: string|null, estimate_minutes?: int|null, next_action?: string|null}  $attributes
+     * @param  array<string, mixed>  $attributes  Fillable task attributes; "title" is required
      *
      * @throws InvalidArgumentException when the project or space belongs to someone else, or the project is not in the given space
      */
@@ -47,24 +47,12 @@ class CreateTask
 
             if ($project !== null) {
                 $task->project()->associate($project);
-                $task->number = $this->nextNumber($project);
+                $task->number = $project->takeNextTaskNumber();
             }
 
             $task->save();
 
             return $task;
         });
-    }
-
-    /**
-     * Take the next task number of the project, locking the row so two tasks never share one.
-     */
-    private function nextNumber(Project $project): int
-    {
-        $number = (int) Project::query()->whereKey($project->id)->lockForUpdate()->value('next_task_number');
-
-        Project::query()->whereKey($project->id)->update(['next_task_number' => $number + 1]);
-
-        return $number;
     }
 }

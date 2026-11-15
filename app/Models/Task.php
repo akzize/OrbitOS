@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Concerns\OwnedByUser;
 use App\Enums\Priority;
 use Carbon\CarbonInterface;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -42,7 +45,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, OwnedByUser, SoftDeletes;
 
     /**
      * @return BelongsTo<User, $this>
@@ -98,6 +101,41 @@ class Task extends Model
     public function types(): BelongsToMany
     {
         return $this->belongsToMany(TaskType::class);
+    }
+
+    /**
+     * @return HasMany<TaskFocus, $this>
+     */
+    public function focuses(): HasMany
+    {
+        return $this->hasMany(TaskFocus::class);
+    }
+
+    /**
+     * Tasks that were picked as a focus of the given day ("Y-m-d").
+     *
+     * @param  Builder<Task>  $query
+     */
+    #[Scope]
+    protected function focusedOn(Builder $query, string $date): void
+    {
+        $query->whereHas('focuses', fn (Builder $focuses) => $focuses->where('date', $date));
+    }
+
+    /**
+     * Tasks as they appear in a list: not archived, open ones first, in manual order, with
+     * an "is_focus" flag telling whether each is a focus of the given day ("Y-m-d").
+     *
+     * @param  Builder<Task>  $query
+     */
+    #[Scope]
+    protected function listed(Builder $query, string $today): void
+    {
+        $query->whereNull('archived_at')
+            ->with('project:id,key')
+            ->withExists(['focuses as is_focus' => fn (Builder $focuses) => $focuses->where('date', $today)])
+            ->orderByRaw('done_at is not null')
+            ->orderBy('position');
     }
 
     /**

@@ -1,7 +1,7 @@
 <?php
 
-test('returns a successful response', function () {
+test('the home page sends visitors to today', function () {
     $response = $this->get(route('home'));
 
-    $response->assertOk();
+    $response->assertRedirect(route('today'));
 });

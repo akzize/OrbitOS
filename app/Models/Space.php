@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Concerns\OwnedByUser;
+use App\Enums\SpaceColor;
 use Carbon\CarbonInterface;
 use Database\Factories\SpaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,7 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $name
  * @property string $slug
  * @property string|null $icon
- * @property string $color
+ * @property SpaceColor $color
  * @property string|null $description
  * @property string|null $default_hourly_rate
  * @property string $currency
@@ -33,7 +35,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Space extends Model
 {
     /** @use HasFactory<SpaceFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, OwnedByUser, SoftDeletes;
+
+    /**
+     * Get the route key for the model.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
 
     /**
      * @return BelongsTo<User, $this>
@@ -83,6 +93,7 @@ class Space extends Model
     protected function casts(): array
     {
         return [
+            'color' => SpaceColor::class,
             'default_hourly_rate' => 'decimal:2',
             'billable_by_default' => 'boolean',
             'archived_at' => 'datetime',

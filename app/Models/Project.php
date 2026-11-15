@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\OwnedByUser;
 use App\Enums\ProjectStatus;
 use Carbon\CarbonInterface;
 use Database\Factories\ProjectFactory;
@@ -40,7 +41,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, OwnedByUser, SoftDeletes;
 
     /**
      * The model's default values for attributes.
@@ -74,6 +75,27 @@ class Project extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
+    }
+
+    /**
+     * Get the route key for the model.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'key';
+    }
+
+    /**
+     * Reserve the next task number of the project. Call it inside a transaction: the row is
+     * locked so two tasks never share a number.
+     */
+    public function takeNextTaskNumber(): int
+    {
+        $number = (int) self::query()->whereKey($this->id)->lockForUpdate()->value('next_task_number');
+
+        self::query()->whereKey($this->id)->update(['next_task_number' => $number + 1]);
+
+        return $number;
     }
 
     /**

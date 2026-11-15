@@ -42,7 +42,7 @@ class CreateSpace
     /**
      * Create a space for the user, seeded with the default statuses and task types.
      *
-     * @param  array{name: string, icon?: string|null, color?: string, description?: string|null, default_hourly_rate?: float|string|null, currency?: string, billable_by_default?: bool, weekly_hours_target?: int|null}  $attributes
+     * @param  array<string, mixed>  $attributes  Fillable space attributes; "name" is required
      */
     public function handle(User $user, array $attributes): Space
     {
