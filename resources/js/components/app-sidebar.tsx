@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Inbox, LayoutGrid } from 'lucide-react';
+import { Inbox, LayoutGrid, Sun } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavSpaces } from '@/components/nav-spaces';
@@ -13,10 +13,15 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard, inbox } from '@/routes';
+import { dashboard, inbox, today } from '@/routes';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
+    {
+        title: 'Today',
+        href: today(),
+        icon: Sun,
+    },
     {
         title: 'Inbox',
         href: inbox(),
@@ -36,7 +41,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={inbox()} prefetch>
+                            <Link href={today()} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
